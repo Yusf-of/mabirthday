@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chibi + Fullscreen Hearts & Sparkles</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #f0f8ff, #ffe7f0);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        direction: rtl;
+        overflow: hidden;
+      }
+      .box {
+        position: relative;
+        background: #fff;
+        padding: 28px 24px 50px;
+        border-radius: 16px;
+        width: 380px;
+        text-align: center;
+        box-shadow: 0 35px 90px -15px rgba(0, 0, 0, 0.18);
+        z-index: 2;
+      }
+      #character {
+        width: 140px;
+        transition: transform 0.35s ease, filter 0.2s;
+        cursor: pointer;
+        user-select: none;
+        display: block;
+        margin: 0 auto;
+      }
+      .bubble {
+        background: #ffe4fa;
+        padding: 14px 20px;
+        border-radius: 16px;
+        font-weight: 600;
+        display: inline-block;
+        margin-bottom: 10px;
+        position: relative;
+        color: #6d2f92e8;
+      }
+      #emoji {
+        position: absolute;
+        top: -12px;
+        right: 12px;
+        font-size: 26px;
+        transition: transform 0.35s ease;
+        pointer-events: none;
+        user-select: none;
+      }
+      .progress {
+        font-size: 0.8rem;
+        margin-top: 6px;
+        color: #555;
+      }
+      .link-wrap {
+        margin-top: 22px;
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      /*  */
+      .reveal-link {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        outline: none;
+        border: 0;
+        vertical-align: middle;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        margin-top: ;
+        color: #945790;
+        text-transform: uppercase;
+        padding: 1.25em 2em;
+        background: #fff0f0;
+        border: 2px solid #b18597;
+        border-radius: 0.75em;
+        -webkit-transform-style: preserve-3d;
+        transform-style: preserve-3d;
+        -webkit-transition: background 150ms cubic-bezier(0, 0, 0.58, 1),
+          -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1);
+        transition: transform 150ms cubic-bezier(0, 0, 0.58, 1),
+          background 150ms cubic-bezier(0, 0, 0.58, 1),
+          -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1);
+      }
+
+      .reveal-link::before {
+        position: absolute;
+        content: "";
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #f9c4d2;
+        border-radius: inherit;
+        -webkit-box-shadow: 0 0 0 2px #b18597, 0 0.625em 0 0 #ffe3e2;
+        box-shadow: 0 0 0 2px #b18597, 0 0.625em 0 0 #ffe3e2;
+        -webkit-transform: translate3d(0, 0.75em, -1em);
+        transform: translate3d(0, 0.75em, -1em);
+        transition: transform 150ms cubic-bezier(0, 0, 0.58, 1),
+          box-shadow 150ms cubic-bezier(0, 0, 0.58, 1),
+          -webkit-transform 150ms cubic-bezier(0, 0, 0.58, 1),
+          -webkit-box-shadow 150ms cubic-bezier(0, 0, 0.58, 1);
+      }
+
+      .reveal-link:hover {
+        background: #ffe9e9;
+        -webkit-transform: translate(0, 0.25em);
+        transform: translate(0, 0.25em);
+      }
+
+      .reveal-link:hover::before {
+        -webkit-box-shadow: 0 0 0 2px #b18597, 0 0.5em 0 0 #ffe3e2;
+        box-shadow: 0 0 0 2px #b18597, 0 0.5em 0 0 #ffe3e2;
+        -webkit-transform: translate3d(0, 0.5em, -1em);
+        transform: translate3d(0, 0.5em, -1em);
+      }
+
+      .reveal-link:active {
+        background: #ffe9e9;
+        -webkit-transform: translate(0em, 0.75em);
+        transform: translate(0em, 0.75em);
+      }
+
+      .reveal-link:active::before {
+        -webkit-box-shadow: 0 0 0 2px #b18597, 0 0 #ffe3e2;
+        box-shadow: 0 0 0 2px #b18597, 0 0 #ffe3e2;
+        -webkit-transform: translate3d(0, 0, -1em);
+        transform: translate3d(0, 0, -1em);
+      }
+      /*  */
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      .note {
+        font-size: 0.65rem;
+        margin-top: 4px;
+        color: #888;
+      }
+      .particle {
+        position: fixed;
+        pointer-events: none;
+        user-select: none;
+        will-change: transform, opacity;
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="box">
+      <div class="bubble" id="msg">
+        clickii ela dabduub !
+        <div id="emoji"></div>
+      </div>
+      <img id="character" src="stand.png" alt="chibi" draggable="false" />
+      <div class="progress" id="prog">0 / 22</div>
+      <div class="link-wrap" id="linkWrap">
+        <a href="choosinggame.html" class="reveal-link" id="finalLink"
+          >Come with mee 🎁</a
+        >
+      </div>
+    </div>
+
+    <script>
+      // *** استبدل بصورك ***
+      const img1 = "stand.png";
+      const img2 = "walking.png";
+      const img3 = "finish-walking.jpg";
+
+      const forward = [];
+      forward.push({ src: img1, flip: false });
+      for (let i = 0; i < 10; i++)
+        forward.push({ src: img2, flip: i % 2 === 1 });
+      forward.push({ src: img3, flip: false });
+      const sequence = forward.concat(forward.slice(0, -1).reverse());
+      const maxIndex = sequence.length - 1;
+      const frontMax = forward.length - 1;
+
+      let index = 0;
+      let direction = 1;
+
+      const character = document.getElementById("character");
+      const msg = document.getElementById("msg");
+      const prog = document.getElementById("prog");
+      const emoji = document.getElementById("emoji");
+      const linkWrap = document.getElementById("linkWrap");
+      const finalLink = document.getElementById("finalLink");
+
+      let showedAtPeak = false;
+
+      function update() {
+        const frame = sequence[index];
+        character.src = frame.src;
+
+        let sizeScale;
+        if (index <= frontMax) {
+          const t = index / frontMax;
+          sizeScale = 0.4 + t * 2.2;
+        } else {
+          const backPos = index - frontMax;
+          const t = backPos / frontMax;
+          sizeScale = 2.6 - t * 2.2;
+        }
+        let flipStr = frame.flip ? "scaleX(-1)" : "";
+        character.style.transform = `scale(${sizeScale}) ${flipStr}`;
+
+        let emojiScale;
+        if (index <= frontMax) {
+          emojiScale = 0.6 + (index / frontMax) * 1.8;
+        } else {
+          const backPos = index - frontMax;
+          emojiScale = 0.6 + ((frontMax - backPos) / frontMax) * 1.8;
+        }
+        emoji.style.transform = `scale(${emojiScale})`;
+
+        if (!msg.contains(emoji)) msg.appendChild(emoji);
+
+        prog.textContent = `${index} / ${maxIndex}`;
+
+        if (index >= frontMax - 2) {
+          linkWrap.style.opacity = "1";
+        } else if (index === 0 && direction === 1) {
+          linkWrap.style.opacity = "1";
+        } else {
+          linkWrap.style.opacity = "0";
+        }
+        finalLink.style.display = "none";
+
+        if (index === frontMax && !showedAtPeak) {
+          finalLink.classList.add("pulse");
+          finalLink.textContent = "Ur Gift Is Ready!";
+          finalLink.style.display = "block";
+          showedAtPeak = true;
+        } else if (index !== frontMax) {
+          finalLink.classList.remove("pulse");
+          if (index === 0 && direction === 1) {
+            finalLink.textContent = "";
+          } else {
+            finalLink.textContent = "Opeeeen";
+            showedAtPeak = false;
+          }
+        }
+      }
+
+      character.addEventListener("click", () => {
+        index += direction;
+        if (index >= maxIndex) {
+          direction = -1;
+          index = maxIndex;
+        } else if (index <= 0) {
+          direction = 1;
+          index = 0;
+        }
+
+        // full-screen hearts + sparkles emitter
+        spawnFullScreenParticles(60);
+
+        // tap feedback
+        const currentTransform = character.style.transform;
+        character.animate(
+          [
+            { transform: currentTransform },
+            { transform: currentTransform + " scale(1.05)" },
+            { transform: currentTransform },
+          ],
+          { duration: 220, easing: "ease-out" }
+        );
+        update();
+      });
+
+      finalLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        finalLink.textContent = "FROM DUUDE";
+        finalLink.classList.remove("pulse");
+        finalLink.style.transform = "scale(1.05)";
+        setTimeout(() => {
+          finalLink.style.transform = "";
+          window.location.href = "choosinggame.html"; // 🔗 go to second page
+        }, 500); // wait 500ms before navigating
+      });
+
+      update();
+
+      // ---------- particles (hearts + sparkles) ----------
+      function spawnFullScreenParticles(total) {
+        for (let i = 0; i < total; i++) {
+          // random between hearts and sparkles
+          if (Math.random() < 0.7)
+            createParticleEmoji(
+              getRandomPos(),
+              getRandomPosY(),
+              randomChoice(["❤️", "💖", "💕", "💟"])
+            );
+          else createParticleEmoji(getRandomPos(), getRandomPosY(), "✨");
+        }
+      }
+
+      function getRandomPos() {
+        return Math.random() * window.innerWidth;
+      }
+      function getRandomPosY() {
+        return window.innerHeight - Math.random() * (window.innerHeight * 0.6); // mostly lower half start
+      }
+
+      function randomChoice(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function createParticleEmoji(x, y, emojiChar) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = emojiChar;
+        document.body.appendChild(p);
+        // random initial size
+        const size = 14 + Math.random() * 20;
+        p.style.fontSize = size + "px";
+        p.style.left = `${x}px`;
+        p.style.top = `${y}px`;
+        p.style.opacity = "1";
+        // random drift
+        const deltaX = (Math.random() - 0.5) * 120;
+        const deltaY = -(100 + Math.random() * 120);
+        const rotate = (Math.random() - 0.5) * 40;
+        const duration = 1400 + Math.random() * 600;
+        const start = performance.now();
+
+        function animate(time) {
+          const t = Math.min((time - start) / duration, 1);
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          const curX = x + deltaX * easeOut;
+          const curY = y + deltaY * easeOut;
+          const scale = 1 + 0.3 * (1 - t);
+          p.style.transform = `translate(${curX - x}px, ${
+            curY - y
+          }px) scale(${scale}) rotate(${rotate * easeOut}deg)`;
+          p.style.opacity = `${1 - t}`;
+          if (t < 1) requestAnimationFrame(animate);
+          else p.remove();
+        }
+        requestAnimationFrame(animate);
+      }
+    </script>
+  </body>
+</html>

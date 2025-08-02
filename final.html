@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Smooth GIF Confetti Effect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: linear-gradient(135deg, #ffeef7, #f0f8ff);
+        font-family: system-ui, sans-serif;
+        overflow: hidden;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+      }
+
+      #chibi {
+        width: 160px;
+        cursor: pointer;
+        border-radius: 16px;
+        box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.2);
+        z-index: 2;
+        position: relative;
+      }
+
+      .particle,
+      .gif-confetto {
+        position: fixed;
+        pointer-events: none;
+        user-select: none;
+        will-change: transform, opacity;
+        z-index: 1;
+      }
+
+      .particle {
+        font-size: 20px;
+      }
+
+      .gif-confetto {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      #finalBox {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        z-index: 10;
+        animation: fadeIn 1s ease forwards;
+        width: 60vw;
+        height: 300px;
+        font-weight: 400;
+      }
+
+      #finalBox img {
+        width: 200px;
+        margin-bottom: 10px;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -45%);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+        }
+      }
+
+      .corner {
+        position: fixed;
+        width: 100px;
+        text-align: center;
+        z-index: 5;
+      }
+
+      .corner img {
+        width: 100%;
+        border-radius: 10px;
+      }
+
+      .top-left {
+        top: 10px;
+        left: 10px;
+      }
+
+      .top-right {
+        top: 10px;
+        right: 10px;
+      }
+
+      .bottom-left {
+        bottom: 10px;
+        left: 10px;
+      }
+
+      .bottom-right {
+        bottom: 10px;
+        right: 10px;
+      }
+
+      /* 🎉 Birthday banner above finalBox */
+      #birthdayBanner {
+        display: none;
+        position: fixed;
+        top: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #ffecf5;
+        color: #d12b6f;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-size: 22px;
+        font-weight: bold;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        z-index: 11;
+        animation: fadeIn 1s ease forwards;
+      }
+    </style>
+  </head>
+  <body>
+    <img id="chibi" src="she.png" alt="chibi" />
+
+    <div class="corner top-left">
+      <img src="gifcad2.gif" alt="Top Left" />
+    </div>
+    <div class="corner top-right">
+      <img src="gifcad5.gif" alt="Top Right" />
+    </div>
+    <div class="corner bottom-left">
+      <img src="gifcad6.gif" alt="Bottom Left" />
+    </div>
+    <div class="corner bottom-right">
+      <img src="gifcad8.gif" alt="Bottom Right" />
+    </div>
+
+    <!-- 🎉 Birthday Banner -->
+    <div id="birthdayBanner">🎂 Joyeux Anniversaire, Tsunade ! 🎈</div>
+
+    <div id="finalBox">
+      <img src="croon.png" alt="center" />
+      <h2>
+        Prends cette couronne comme mon excuse, mon merci et mon cadeau
+        d’anniversaire, à la meilleure fille que je connaisse, ma Tsunade 🎁👑💖.
+      </h2>
+    </div>
+
+    <script>
+      const chibi = document.getElementById("chibi");
+      const finalBox = document.getElementById("finalBox");
+      const banner = document.getElementById("birthdayBanner");
+
+      const heartEmojis = ["❤️", "💖", "💕", "💘", "✨", "🌟"];
+      const miniGifs = [
+        "gifcad6.gif",
+        "gifcad2.gif",
+        "gifcad8.gif",
+        "gifcad5.gif",
+        "gifcad3.gif",
+        "gifcad1.gif",
+      ];
+
+      function randomRange(a, b) {
+        return Math.random() * (b - a) + a;
+      }
+
+      function emitParticles(centerX, centerY) {
+        for (let i = 0; i < 35; i++) {
+          const p = document.createElement("div");
+          p.className = "particle";
+          p.textContent =
+            heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+          document.body.appendChild(p);
+
+          const startX = centerX + randomRange(-30, 30);
+          const startY = centerY + randomRange(-20, 20);
+          p.style.left = `${startX}px`;
+          p.style.top = `${startY}px`;
+          p.style.fontSize = randomRange(16, 26) + "px";
+          p.style.opacity = "1";
+
+          const angle = randomRange(-Math.PI / 2 - 0.6, -Math.PI / 2 + 0.6);
+          const distance = randomRange(80, 180);
+          const targetX = startX + Math.cos(angle) * distance;
+          const targetY =
+            startY + Math.sin(angle) * distance - randomRange(10, 40);
+          const duration = 1000 + Math.random() * 500;
+
+          const start = performance.now();
+          function animate(t) {
+            let time = (t - start) / duration;
+            if (time > 1) time = 1;
+            const ease = 1 - Math.pow(1 - time, 3);
+            const x = startX + (targetX - startX) * ease;
+            const y = startY + (targetY - startY) * ease;
+            p.style.transform = `translate(${x - startX}px, ${
+              y - startY
+            }px) scale(${1 + 0.3 * (1 - time)})`;
+            p.style.opacity = `${1 - time}`;
+            if (time < 1) requestAnimationFrame(animate);
+            else p.remove();
+          }
+          requestAnimationFrame(animate);
+        }
+
+        for (let i = 0; i < 30; i++) {
+          const conf = document.createElement("div");
+          conf.className = "gif-confetto";
+          const img = document.createElement("img");
+          img.src = miniGifs[Math.floor(Math.random() * miniGifs.length)];
+          img.style.width = "100%";
+          img.style.height = "100%";
+          img.style.objectFit = "cover";
+          conf.appendChild(img);
+          document.body.appendChild(conf);
+
+          const startX = centerX + randomRange(-50, 50);
+          const startY = centerY + randomRange(-30, 30);
+          conf.style.left = `${startX}px`;
+          conf.style.top = `${startY}px`;
+
+          const angle = randomRange(0, Math.PI * 2);
+          const distance = randomRange(120, 280);
+          const targetX = startX + Math.cos(angle) * distance;
+          const targetY = startY + Math.sin(angle) * distance;
+          const rotateAmt = randomRange(-30, 30);
+          const duration = 1300 + Math.random() * 600;
+
+          const start = performance.now();
+          function animateConf(t) {
+            let time = (t - start) / duration;
+            if (time > 1) time = 1;
+            const ease = 1 - Math.pow(1 - time, 3);
+            const x = startX + (targetX - startX) * ease;
+            const y = startY + (targetY - startY) * ease;
+            conf.style.transform = `translate(${x - startX}px, ${
+              y - startY
+            }px) rotate(${rotateAmt * ease}deg) scale(${1 + 0.2 * (1 - time)})`;
+            conf.style.opacity = `${1 - time}`;
+            if (time < 1) requestAnimationFrame(animateConf);
+            else conf.remove();
+          }
+          requestAnimationFrame(animateConf);
+        }
+      }
+
+      let lastClickTime = 0;
+      chibi.addEventListener("click", () => {
+        const rect = chibi.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+
+        emitParticles(centerX, centerY);
+
+        chibi.animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.1)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 250, easing: "ease-out" }
+        );
+
+        lastClickTime = Date.now();
+        setTimeout(() => {
+          if (Date.now() - lastClickTime >= 6000) {
+            finalBox.style.display = "block";
+            banner.style.display = "block"; // 🎉 Show birthday banner
+          }
+        }, 8000);
+      });
+    </script>
+  </body>
+</html>

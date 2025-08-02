@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Quick Quiz with Chibi</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    * { box-sizing:border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg,#fff8fc,#e8f0ff);
+      font-family: system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:20px;
+      gap:12px;
+    }
+    .chibi {
+      width:100px;
+      margin-top:10px;
+    }
+    .quiz-container {
+      background:#fff;
+      padding:24px 18px 30px;
+      border-radius:16px;
+      box-shadow:0 30px 80px -10px rgba(0,0,0,0.15);
+      width:100%;
+      max-width:480px;
+      text-align:center;
+      position:relative;
+    }
+    h1 {
+      margin:8px 0 12px;
+      font-size:1.6rem;
+      color:#3f2d6b;
+      line-height:1.2;
+    }
+    .test-number {
+      font-size:.9rem;
+      margin-bottom:6px;
+      color:#555;
+    }
+    .choices {
+      display:flex;
+      gap:16px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .choice {
+      position:relative;
+      width:140px;
+      height:140px;
+      border-radius:14px;
+      overflow:hidden;
+      cursor:pointer;
+      flex-shrink:0;
+      background:#f2f2f8;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      transition:transform .2s ease;
+    }
+    .choice img {
+      max-width:100%;
+      max-height:100%;
+      display:block;
+      pointer-events:none;
+      object-fit:cover;
+    }
+    .overlay {
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:48px;
+      font-weight:700;
+      color:#fff;
+      border-radius:14px;
+    }
+    .overlay.wrong { background: rgba(220,38,38,0.8); }
+    .overlay.right { background: rgba(34,197,94,0.85); }
+    .disabled { pointer-events:none; opacity:.9; }
+    .reveal-link {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      outline: none;
+      border: 0;
+      vertical-align: middle;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 12px;
+      color: #945790;
+      text-transform: uppercase;
+      padding: 1.25em 2em;
+      background: #fff0f0;
+      border: 2px solid #b18597;
+      border-radius: .75em;
+      transform-style: preserve-3d;
+      transition: transform 150ms cubic-bezier(0,0,0.58,1), background 150ms cubic-bezier(0,0,0.58,1);
+    }
+    .reveal-link::before {
+      position: absolute;
+      content: "";
+      width: 100%;
+      height: 100%;
+      top: 0; left: 0;
+      background: #f9c4d2;
+      border-radius: inherit;
+      box-shadow: 0 0 0 2px #b18597, 0 .625em 0 0 #ffe3e2;
+      transform: translate3d(0,.75em,-1em);
+      transition: transform 150ms cubic-bezier(0,0,0.58,1), box-shadow 150ms cubic-bezier(0,0,0.58,1);
+    }
+    .reveal-link:hover {
+      background:#ffe9e9;
+      transform: translate(0,.25em);
+    }
+    .reveal-link:hover::before {
+      box-shadow: 0 0 0 2px #b18597, 0 .5em 0 0 #ffe3e2;
+      transform: translate3d(0,.5em,-1em);
+    }
+    .reveal-link:active {
+      background:#ffe9e9;
+      transform: translate(0,.75em);
+    }
+    .reveal-link:active::before {
+      box-shadow:0 0 0 2px #b18597, 0 0 #ffe3e2;
+      transform: translate3d(0,0,-1em);
+    }
+    .status {
+      margin-top:8px;
+      font-size:.85rem;
+      color:#444;
+    }
+    .final-message {
+      margin-top:18px;
+      font-size:1.2rem;
+      font-weight:700;
+      color:#2f1e6f;
+    }
+  </style>
+</head>
+<body>
+  <img class="chibi" src="lovegif.gif" alt="chibi" />
+  <div class="quiz-container">
+    <div class="test-number" id="testNum">Test 1 of 4</div>
+    <h1 id="heading">Choose the right one</h1>
+    <div class="choices" id="choices"></div>
+    <div class="status" id="status">Tap one of the two.</div>
+    <div class="final-area" id="finalArea" style="display:none;">
+      <div class="final-message">💜 You made it through the tests!</div>
+      <a class="reveal-link" id="finalLink" href="final.html">🎉 Open your surprise</a>
+    </div>
+  </div>
+
+  <script>
+    // test definitions with headings and choices
+    const tests = [
+      {
+        heading: "Choose the right moon ?",
+        choices: ["she.png", "moon.jpg"],
+        correct: 1,
+        punchlineRight: "La lgemraa ra m3rufaa hhhh",
+        punchlineWrong: "You got it, hadi hya lgemraaa 🌙"
+      },
+      {
+        heading: "Choose the Honey ?",
+        choices: ["honey.jpg", "she.png"],
+        correct: 1,
+        punchlineRight: "awaayliii had lhlawaa li fik kamla w chkiti f rask ? nn",
+        punchlineWrong: "Ntii hya l3siilaa 🍯"
+      },
+      {
+        heading: "Chkuun hya lghzalaa hhhh ?",
+        choices: ["gazelle.jpg", "she.png"],
+        correct: 1,
+        punchlineRight: "Rakii lalat lghzalaat ",
+        punchlineWrong: "nn hadi fin tban 7dak 💖"
+      },
+      {
+        heading: "Chkuun hya lkatkuuutaaa ?",
+        choices: ["ktkut.jpg", "she.png"],
+        correct: 1,
+        punchlineRight: "Tiw Tiw Tiw 🐥✨",
+        punchlineWrong: "tfkert nhar taht elik chta o wliti bhalo hhhh"
+      }
+    ];
+
+    let current = 0;
+    const total = tests.length;
+    const choicesEl = document.getElementById("choices");
+    const testNumEl = document.getElementById("testNum");
+    const statusEl = document.getElementById("status");
+    const headingEl = document.getElementById("heading");
+    const finalArea = document.getElementById("finalArea");
+    const finalLink = document.getElementById("finalLink");
+
+    function renderTest() {
+      const test = tests[current];
+      choicesEl.innerHTML = "";
+      testNumEl.textContent = `Test ${current + 1} of ${total}`;
+      headingEl.textContent = test.heading;
+      statusEl.textContent = "Tap one of the two.";
+      tests[current].choices.forEach((src, idx) => {
+        const c = document.createElement("div");
+        c.className = "choice";
+        c.dataset.index = idx;
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "choice";
+        c.appendChild(img);
+        c.addEventListener("click", () => handlePick(c, idx));
+        choicesEl.appendChild(c);
+      });
+    }
+
+    function handlePick(el, idx) {
+      const test = tests[current];
+      Array.from(choicesEl.children).forEach(ch => ch.classList.add("disabled"));
+
+      if (idx === test.correct) {
+        const overlay = document.createElement("div");
+        overlay.className = "overlay right";
+        overlay.textContent = "✓";
+        el.appendChild(overlay);
+        statusEl.textContent = test.punchlineRight;
+        setTimeout(() => {
+          current++;
+          if (current >= total) {
+            showFinal();
+          } else {
+            renderTest();
+          }
+        }, 2000);
+      } else {
+        const overlay = document.createElement("div");
+        overlay.className = "overlay wrong";
+        overlay.textContent = "✕";
+        el.appendChild(overlay);
+        statusEl.textContent = test.punchlineWrong;
+        // allow correct option only
+        Array.from(choicesEl.children).forEach(ch => {
+          if (parseInt(ch.dataset.index) === test.correct) ch.classList.remove("disabled");
+        });
+      }
+    }
+
+    function showFinal() {
+      statusEl.textContent = "";
+      headingEl.textContent = "Final Surprise";
+      testNumEl.textContent = "";
+      choicesEl.style.display = "none";
+      finalArea.style.display = "block";
+      finalLink.href = "final.html"; // replace with real destination
+    }
+
+    // initial
+    renderTest();
+  </script>
+</body>
+</html>
